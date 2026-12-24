@@ -245,6 +245,7 @@ export default function AdminDashboardPage() {
   });
   const [changePwdSubmitting, setChangePwdSubmitting] = useState(false);
   const [changePwdError, setChangePwdError] = useState("");
+  const [showChangePwd, setShowChangePwd] = useState(false);
 
   // Active classic sidebar section
   const [activeSection, setActiveSection] = useState<AdminSection>("overview");
@@ -4292,11 +4293,24 @@ export default function AdminDashboardPage() {
 
             <div className="mt-4 space-y-3">
               <div>
-                <label className="block text-xs font-semibold text-[#7a5329]">
-                  {isEn ? "Current Password *" : "Password Lama *"}
-                </label>
+                <div className="flex items-center justify-between gap-2">
+                  <label className="block text-xs font-semibold text-[#7a5329]">
+                    {isEn ? "Current Password *" : "Password Lama *"}
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => setShowChangePwd((prev) => !prev)}
+                    className="text-xs font-semibold text-[#7a5329] hover:underline"
+                  >
+                    {showChangePwd
+                      ? isEn ? "Hide" : "Sembunyikan"
+                      : isEn ? "Show" : "Lihat"}
+                  </button>
+                </div>
                 <input
-                  type="password"
+                  type={showChangePwd ? "text" : "password"}
+                  autoCapitalize="none"
+                  autoCorrect="off"
                   required
                   value={changePwdDraft.current_password}
                   onChange={(e) =>
@@ -4310,7 +4324,9 @@ export default function AdminDashboardPage() {
                   {isEn ? "New Password (min 8 chars) *" : "Password Baru (min. 8 huruf/angka) *"}
                 </label>
                 <input
-                  type="password"
+                  type={showChangePwd ? "text" : "password"}
+                  autoCapitalize="none"
+                  autoCorrect="off"
                   minLength={8}
                   required
                   value={changePwdDraft.new_password}
@@ -4325,7 +4341,9 @@ export default function AdminDashboardPage() {
                   {isEn ? "Repeat New Password *" : "Ulangi Password Baru *"}
                 </label>
                 <input
-                  type="password"
+                  type={showChangePwd ? "text" : "password"}
+                  autoCapitalize="none"
+                  autoCorrect="off"
                   minLength={8}
                   required
                   value={changePwdDraft.new_password_confirmation}
