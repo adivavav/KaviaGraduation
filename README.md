@@ -7,7 +7,6 @@
 Website profil, portofolio, pricelist resmi, sistem reservasi anti double-booking, serta dashboard admin operasional & laporan keuangan untuk **Kavia Graduation (`Kavia Grads.`)** yang melayani area **Yogyakarta (YK), Solo (SOC), dan Semarang (SMG)**.
 
 - **Live Website:** https://kaviagraduation.pages.dev
-- **Admin Dashboard:** https://kaviagraduation.pages.dev/admin
 - **Instagram:** [@kaviagraduation](https://www.instagram.com/kaviagraduation/)
 - **TikTok:** [@kavia.graduation](https://www.tiktok.com/@kavia.graduation)
 
@@ -22,13 +21,6 @@ Website profil, portofolio, pricelist resmi, sistem reservasi anti double-bookin
 - **Kalender Reservasi Anti Double-Booking:** Slot waktu (`Pagi`, `Siang`, `Sore`) tersinkronisasi langsung dengan database **Cloudflare D1** dengan constraint `UNIQUE` agar jadwal tidak pernah bentrok.
 - **Multi-Bahasa & Tema:** Pilihan bahasa **Indonesia / Inggris (`ID | EN`)** serta **Clean Light Mode** dan **Matte Navy Dark Mode** (`#1F2A44`, `#E8DCC8`, `#C6A75E`).
 - **Local SEO & Rich Results:** Dilengkapi `robots.txt`, `sitemap.xml`, JSON-LD (`ProfessionalService`, `OfferCatalog`, `FAQPage`), serta halaman landing khusus kota (`/foto-wisuda-jogja`, `/foto-wisuda-solo`, `/foto-wisuda-semarang`).
-
-### Dashboard Admin (`/admin`)
-- **Responsive Desktop & Mobile App-Style (PWA):** Sidebar klasik di desktop dan Bottom Navigation Bar + Menu Cepat di mobile.
-- **Manajemen Reservasi (Full CRUD):** Filter status, pencarian, detail collapsible, konfirmasi/selesai/batal (otomatis membuka kembali slot), catat pembayaran DP/Lunas, serta tombol chat WhatsApp langsung.
-- **Kontrol Jadwal & Slot Offline:** Catat pesanan offline, tutup slot libur (`BLK-...`), atau kosongkan slot per tanggal.
-- **Laporan Keuangan & Ekspor Excel (`.xlsx`):** Rekap pemasukan booking, buku kas manual (pemasukan & pengeluaran), laba bersih, sisa tagihan, dan ekspor 3-sheet Excel aman (anti formula injection).
-- **Manajemen Paket & Portofolio:** Tambah, ubah, dan hapus paket harga maupun foto galeri secara langsung.
 
 ---
 
