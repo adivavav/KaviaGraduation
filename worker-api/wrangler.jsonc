@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "kavia-graduation-api",
+  "name": "kaviagraduation-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-24",
   "observability": {
@@ -11,13 +11,13 @@
   },
   "vars": {
     "APP_ENV": "production",
-    "ALLOWED_ORIGINS": "*"
+    "ALLOWED_ORIGINS": "https://kaviagraduation.syhtdiva2113.workers.dev,https://kaviagraduation.pages.dev,http://127.0.0.1:3000,http://localhost:3000"
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "kavia-graduation-db",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID"
+      "database_id": "1d908918-529b-4cc1-a5f6-a43811fb092b"
     }
   ]
 }

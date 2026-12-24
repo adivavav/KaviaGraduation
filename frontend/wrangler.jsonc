@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "kavia-graduation",
+  "name": "kaviagraduation",
   "compatibility_date": "2026-12-24",
   "observability": {
     "enabled": true,
