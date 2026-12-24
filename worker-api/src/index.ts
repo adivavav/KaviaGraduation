@@ -6,6 +6,8 @@ export interface Env {
   APP_ENV?: string;
   ALLOWED_ORIGINS?: string;
   ADMIN_DEFAULT_PASSWORD?: string;
+  RESEND_API_KEY?: string;
+  RESEND_FROM_EMAIL?: string;
 }
 
 type AdminUserRow = {
@@ -108,14 +110,19 @@ const TERMS_SUMMARY = [
   "Semua file asli dan hasil edit dikirim melalui Google Drive dalam 3 sampai 14 hari kerja.",
 ];
 
-// Security headers & CORS
+// Security headers & strict CORS
 app.use("*", async (c, next) => {
-  const allowed = c.env.ALLOWED_ORIGINS || "*";
+  const allowed = c.env.ALLOWED_ORIGINS || "";
+  const allowedList = allowed
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
   const corsMiddleware = cors({
     origin: (origin) => {
-      if (allowed === "*") return origin || "*";
-      const list = allowed.split(",").map((s) => s.trim());
-      return list.includes(origin) ? origin : list[0] || "";
+      if (!origin) return "";
+      if (allowed === "*") return origin;
+      return allowedList.includes(origin) ? origin : "";
     },
     allowMethods: ["GET", "POST", "PATCH", "PUT", "DELETE", "OPTIONS"],
     allowHeaders: ["Content-Type", "Authorization", "Accept"],
@@ -129,7 +136,53 @@ app.use("*", async (c, next) => {
   c.header("X-Content-Type-Options", "nosniff");
   c.header("X-Frame-Options", "DENY");
   c.header("Referrer-Policy", "strict-origin-when-cross-origin");
+  c.header("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  c.header("Cache-Control", "no-store");
 });
+
+// D1-backed Rate Limiter (OWASP A07:2025 / ASVS 5.0 6.3.1)
+function getClientIp(c: { req: { header: (name: string) => string | undefined } }): string {
+  return (
+    c.req.header("CF-Connecting-IP") ||
+    c.req.header("X-Forwarded-For")?.split(",")[0]?.trim() ||
+    "unknown"
+  );
+}
+
+async function checkRateLimit(
+  db: D1Database,
+  key: string,
+  maxAttempts: number,
+  windowSeconds: number
+): Promise<{ allowed: boolean; retryAfter: number }> {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const existing = (await db
+    .prepare("SELECT attempts, window_start FROM rate_limits WHERE key = ?")
+    .bind(key)
+    .first()) as { attempts: number; window_start: number } | null;
+
+  if (!existing || nowSec - existing.window_start >= windowSeconds) {
+    await db
+      .prepare(
+        "INSERT INTO rate_limits (key, attempts, window_start) VALUES (?, 1, ?) ON CONFLICT(key) DO UPDATE SET attempts = 1, window_start = excluded.window_start"
+      )
+      .bind(key, nowSec)
+      .run();
+    return { allowed: true, retryAfter: 0 };
+  }
+
+  if (existing.attempts >= maxAttempts) {
+    const retryAfter = Math.max(1, windowSeconds - (nowSec - existing.window_start));
+    return { allowed: false, retryAfter };
+  }
+
+  await db
+    .prepare("UPDATE rate_limits SET attempts = attempts + 1 WHERE key = ?")
+    .bind(key)
+    .run();
+
+  return { allowed: true, retryAfter: 0 };
+}
 
 // Crypto helpers (Web Crypto API)
 function toHex(buf: ArrayBuffer | Uint8Array): string {
@@ -383,8 +436,17 @@ app.get("/api/v1/availability", async (c) => {
   });
 });
 
-// Public Create Booking (anti-double-booking via UNIQUE active_slot_key)
+// Public Create Booking (anti-double-booking via UNIQUE active_slot_key + rate limit)
 app.post("/api/v1/bookings", async (c) => {
+  const rl = await checkRateLimit(c.env.DB, `booking:${getClientIp(c)}`, 5, 600);
+  if (!rl.allowed) {
+    c.header("Retry-After", String(rl.retryAfter));
+    return c.json(
+      { message: "Terlalu banyak permintaan reservasi. Silakan coba lagi beberapa menit lagi." },
+      429
+    );
+  }
+
   const body = await c.req.json().catch(() => null);
   if (!body || typeof body !== "object") {
     return c.json({ message: "Format data reservasi tidak valid." }, 422);
@@ -480,11 +542,20 @@ app.post("/api/v1/bookings", async (c) => {
   }
 });
 
-// Admin Auth: Login
+// Admin Auth: Login (rate limited 5/min per IP+email)
 app.post("/api/v1/admin/login", async (c) => {
   const body = await c.req.json().catch(() => null);
   const email = String(body?.email || "").trim().toLowerCase();
   const password = String(body?.password || "");
+
+  const rl = await checkRateLimit(c.env.DB, `login:${getClientIp(c)}:${email}`, 5, 60);
+  if (!rl.allowed) {
+    c.header("Retry-After", String(rl.retryAfter));
+    return c.json(
+      { message: "Terlalu banyak percobaan login gagal. Coba lagi dalam 1 menit." },
+      429
+    );
+  }
 
   if (!email || password.length < 8) {
     return c.json({ message: "Email dan kata sandi admin wajib diisi." }, 422);
@@ -519,7 +590,7 @@ app.post("/api/v1/admin/login", async (c) => {
   });
 });
 
-// Admin Auth: Forgot Password
+// Admin Auth: Forgot Password (NEVER leaks reset code in production; rate limited 5/15m)
 app.post("/api/v1/admin/forgot-password", async (c) => {
   const body = await c.req.json().catch(() => null);
   const email = String(body?.email || "").trim().toLowerCase();
@@ -527,8 +598,17 @@ app.post("/api/v1/admin/forgot-password", async (c) => {
     return c.json({ message: "Format email tidak valid." }, 422);
   }
 
+  const rl = await checkRateLimit(c.env.DB, `forgot:${getClientIp(c)}:${email}`, 5, 900);
+  if (!rl.allowed) {
+    c.header("Retry-After", String(rl.retryAfter));
+    return c.json(
+      { message: "Terlalu banyak permintaan reset password. Tunggu beberapa menit sebelum mencoba lagi." },
+      429
+    );
+  }
+
   const neutralMessage =
-    "Jika email terdaftar sebagai admin, kode reset 6 digit telah dibuat dan berlaku 15 menit.";
+    "Jika email terdaftar sebagai admin, kode reset 6 digit telah dikirim ke email Anda dan berlaku 15 menit.";
   const user = (await c.env.DB.prepare("SELECT id, email FROM admin_users WHERE email = ?")
     .bind(email)
     .first()) as AdminUserRow | null;
@@ -547,25 +627,56 @@ app.post("/api/v1/admin/forgot-password", async (c) => {
     .bind(email, codeHash, createdAt)
     .run();
 
+  // Deliver OTP via Resend API when configured in Cloudflare Secrets (never returned in HTTP response in prod)
+  if (c.env.RESEND_API_KEY) {
+    try {
+      await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${c.env.RESEND_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          from: c.env.RESEND_FROM_EMAIL || "Kavia Graduation <onboarding@resend.dev>",
+          to: [email],
+          subject: "Kode Reset Password Admin - Kavia Graduation",
+          text: `Kode reset password admin Kavia Graduation Anda adalah: ${code}\n\nKode berlaku selama 15 menit. Abaikan email ini jika Anda tidak meminta reset password.`,
+        }),
+      });
+    } catch {
+      // Do not leak mail delivery internals to client
+    }
+  }
+
   const resp: Record<string, unknown> = {
     message: neutralMessage,
     expires_in_minutes: 15,
   };
-  if (c.env.APP_ENV !== "strict_smtp") {
-    // Provide code in response when no external SMTP relay is bound
+
+  // STRICT: Only return dev_reset_code in local/testing environments, NEVER in production
+  if (c.env.APP_ENV === "local" || c.env.APP_ENV === "testing") {
     resp.dev_reset_code = code;
   }
 
   return c.json(resp);
 });
 
-// Admin Auth: Reset Password
+// Admin Auth: Reset Password (rate limited 5/15m per IP+email)
 app.post("/api/v1/admin/reset-password", async (c) => {
   const body = await c.req.json().catch(() => null);
   const email = String(body?.email || "").trim().toLowerCase();
   const code = String(body?.code || "").trim();
   const password = String(body?.password || "");
   const confirmation = String(body?.password_confirmation || "");
+
+  const rl = await checkRateLimit(c.env.DB, `reset:${getClientIp(c)}:${email}`, 5, 900);
+  if (!rl.allowed) {
+    c.header("Retry-After", String(rl.retryAfter));
+    return c.json(
+      { message: "Terlalu banyak percobaan kode reset. Silakan tunggu 15 menit." },
+      429
+    );
+  }
 
   if (!/^\d{6}$/.test(code)) {
     return c.json({ message: "Kode verifikasi harus berupa 6 angka." }, 422);
@@ -917,7 +1028,11 @@ app.patch("/api/v1/admin/bookings/:id/payment", async (c) => {
   const addonAmount = Math.max(0, Number(body?.addon_amount || 0));
   const discountAmount = Math.max(0, Number(body?.discount_amount || 0));
   const amountPaid = Math.max(0, Number(body?.amount_paid || 0));
-  const paymentStatus = String(body?.payment_status || "unpaid");
+  const rawPaymentStatus = String(body?.payment_status || "unpaid");
+  if (!["unpaid", "dp_paid", "paid", "refunded"].includes(rawPaymentStatus)) {
+    return c.json({ message: "Status pembayaran tidak valid." }, 422);
+  }
+  const paymentStatus = rawPaymentStatus;
   const paymentMethod = body?.payment_method ? String(body.payment_method) : null;
   const paidAt = amountPaid > 0 ? new Date().toISOString() : null;
 
