@@ -107,7 +107,7 @@ CREATE INDEX IF NOT EXISTS idx_finance_date ON finance_entries(entry_date);
 INSERT OR IGNORE INTO admin_users (name, email, password_hash)
 VALUES (
   'Admin Kavia Grads.',
-  'admin@kaviagraduation.id',
+  'kaviagraduation@gmail.com',
   'pbkdf2:kavia2026salt:seed_pending'
 );
 

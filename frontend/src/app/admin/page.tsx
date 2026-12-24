@@ -1348,7 +1348,7 @@ export default function AdminDashboardPage() {
                   autoComplete="username"
                   value={loginEmail}
                   onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="admin@kaviagraduation.id"
+                  placeholder="kaviagraduation@gmail.com"
                   className="theme-input mt-2 min-h-[46px] w-full rounded-xl border px-3.5 text-base"
                 />
               </div>
@@ -1391,7 +1391,7 @@ export default function AdminDashboardPage() {
                 <button
                   type="button"
                   onClick={() => {
-                    setResetEmail(loginEmail || "admin@kaviagraduation.id");
+                    setResetEmail(loginEmail || "kaviagraduation@gmail.com");
                     setResetError("");
                     setResetInfo("");
                     setDevResetCode(null);
@@ -1463,7 +1463,7 @@ export default function AdminDashboardPage() {
                   required
                   value={resetEmail}
                   onChange={(e) => setResetEmail(e.target.value)}
-                  placeholder="admin@kaviagraduation.id"
+                  placeholder="kaviagraduation@gmail.com"
                   className="theme-input mt-2 min-h-[46px] w-full rounded-xl border px-3.5 text-base"
                 />
               </div>
