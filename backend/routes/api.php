@@ -21,10 +21,6 @@ Route::prefix('v1')->group(function (): void {
     Route::prefix('admin')->group(function (): void {
         Route::post('/login', [AdminAuthController::class, 'login'])
             ->middleware('throttle:admin-login');
-        Route::post('/forgot-password', [AdminAuthController::class, 'forgotPassword'])
-            ->middleware('throttle:admin-password-reset');
-        Route::post('/reset-password', [AdminAuthController::class, 'resetPassword'])
-            ->middleware('throttle:admin-password-reset');
 
         Route::middleware(['admin.auth', 'throttle:admin-api'])->group(function (): void {
             Route::get('/me', [AdminAuthController::class, 'me']);

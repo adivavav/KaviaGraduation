@@ -6,8 +6,6 @@ export interface Env {
   APP_ENV?: string;
   ALLOWED_ORIGINS?: string;
   ADMIN_DEFAULT_PASSWORD?: string;
-  RESEND_API_KEY?: string;
-  RESEND_FROM_EMAIL?: string;
 }
 
 type AdminUserRow = {
@@ -590,155 +588,10 @@ app.post("/api/v1/admin/login", async (c) => {
   });
 });
 
-// Admin Auth: Forgot Password (NEVER leaks reset code in production; rate limited 5/15m)
-app.post("/api/v1/admin/forgot-password", async (c) => {
-  const body = await c.req.json().catch(() => null);
-  const email = String(body?.email || "").trim().toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return c.json({ message: "Format email tidak valid." }, 422);
-  }
-
-  const rl = await checkRateLimit(c.env.DB, `forgot:${getClientIp(c)}:${email}`, 5, 900);
-  if (!rl.allowed) {
-    c.header("Retry-After", String(rl.retryAfter));
-    return c.json(
-      { message: "Terlalu banyak permintaan reset password. Tunggu beberapa menit sebelum mencoba lagi." },
-      429
-    );
-  }
-
-  const neutralMessage =
-    "Jika email terdaftar sebagai admin, kode reset 6 digit telah dikirim ke email Anda dan berlaku 15 menit.";
-  const user = (await c.env.DB.prepare("SELECT id, email FROM admin_users WHERE email = ?")
-    .bind(email)
-    .first()) as AdminUserRow | null;
-
-  if (!user) {
-    return c.json({ message: neutralMessage });
-  }
-
-  const code = generateSixDigitCode();
-  const codeHash = await sha256Hex(code);
-  const createdAt = new Date().toISOString();
-
-  await c.env.DB.prepare(
-    "INSERT INTO password_reset_tokens (email, token, created_at) VALUES (?, ?, ?) ON CONFLICT(email) DO UPDATE SET token = excluded.token, created_at = excluded.created_at"
-  )
-    .bind(email, codeHash, createdAt)
-    .run();
-
-  // Deliver OTP via Resend API when configured in Cloudflare Secrets (never returned in HTTP response in prod)
-  if (c.env.RESEND_API_KEY) {
-    try {
-      await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${c.env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: c.env.RESEND_FROM_EMAIL || "Kavia Graduation <onboarding@resend.dev>",
-          to: [email],
-          subject: "Kode Reset Password Admin - Kavia Graduation",
-          text: `Kode reset password admin Kavia Graduation Anda adalah: ${code}\n\nKode berlaku selama 15 menit. Abaikan email ini jika Anda tidak meminta reset password.`,
-        }),
-      });
-    } catch {
-      // Do not leak mail delivery internals to client
-    }
-  }
-
-  const resp: Record<string, unknown> = {
-    message: neutralMessage,
-    expires_in_minutes: 15,
-  };
-
-  // STRICT: Only return dev_reset_code in local/testing environments, NEVER in production
-  if (c.env.APP_ENV === "local" || c.env.APP_ENV === "testing") {
-    resp.dev_reset_code = code;
-  }
-
-  return c.json(resp);
-});
-
-// Admin Auth: Reset Password (rate limited 5/15m per IP+email)
-app.post("/api/v1/admin/reset-password", async (c) => {
-  const body = await c.req.json().catch(() => null);
-  const email = String(body?.email || "").trim().toLowerCase();
-  const code = String(body?.code || "").trim();
-  const password = String(body?.password || "");
-  const confirmation = String(body?.password_confirmation || "");
-
-  const rl = await checkRateLimit(c.env.DB, `reset:${getClientIp(c)}:${email}`, 5, 900);
-  if (!rl.allowed) {
-    c.header("Retry-After", String(rl.retryAfter));
-    return c.json(
-      { message: "Terlalu banyak percobaan kode reset. Silakan tunggu 15 menit." },
-      429
-    );
-  }
-
-  if (!/^\d{6}$/.test(code)) {
-    return c.json({ message: "Kode verifikasi harus berupa 6 angka." }, 422);
-  }
-  if (password.length < 8) {
-    return c.json({ message: "Password baru minimal 8 karakter." }, 422);
-  }
-  if (password !== confirmation) {
-    return c.json({ message: "Konfirmasi password baru tidak sama." }, 422);
-  }
-
-  const record = await c.env.DB.prepare(
-    "SELECT email, token, created_at FROM password_reset_tokens WHERE email = ?"
-  )
-    .bind(email)
-    .first();
-
-  if (!record) {
-    return c.json({ message: "Kode reset tidak ditemukan atau sudah tidak berlaku." }, 422);
-  }
-
-  const ageMs = Date.now() - new Date(String(record.created_at)).getTime();
-  if (ageMs > 15 * 60 * 1000) {
-    await c.env.DB.prepare("DELETE FROM password_reset_tokens WHERE email = ?").bind(email).run();
-    return c.json({ message: "Kode reset sudah kedaluwarsa (lebih dari 15 menit)." }, 422);
-  }
-
-  const candidateHash = await sha256Hex(code);
-  if (!constantTimeEqual(String(record.token), candidateHash)) {
-    return c.json({ message: "Kode verifikasi tidak sesuai." }, 422);
-  }
-
-  const user = (await c.env.DB.prepare("SELECT id FROM admin_users WHERE email = ?")
-    .bind(email)
-    .first()) as AdminUserRow | null;
-  if (!user) {
-    return c.json({ message: "Akun admin tidak ditemukan." }, 404);
-  }
-
-  const newHash = await hashPassword(password);
-  await c.env.DB.prepare(
-    "UPDATE admin_users SET password_hash = ?, updated_at = datetime('now') WHERE id = ?"
-  )
-    .bind(newHash, user.id)
-    .run();
-
-  await c.env.DB.prepare("DELETE FROM password_reset_tokens WHERE email = ?").bind(email).run();
-  await c.env.DB.prepare("DELETE FROM admin_tokens WHERE user_id = ?").bind(user.id).run();
-
-  return c.json({
-    message: "Password admin berhasil diperbarui. Silakan masuk menggunakan password baru Anda.",
-  });
-});
-
 // Admin Auth Middleware
 app.use("/api/v1/admin/*", async (c, next) => {
   const path = c.req.path;
-  if (
-    path.endsWith("/admin/login") ||
-    path.endsWith("/admin/forgot-password") ||
-    path.endsWith("/admin/reset-password")
-  ) {
+  if (path.endsWith("/admin/login")) {
     return next();
   }
 

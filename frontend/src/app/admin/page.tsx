@@ -229,24 +229,12 @@ export default function AdminDashboardPage() {
   const [authChecking, setAuthChecking] = useState(true);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
 
-  // Login & Forgot Password state
+  // Login state
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [showLoginPassword, setShowLoginPassword] = useState(false);
   const [loginError, setLoginError] = useState("");
-  const [loginSuccessMsg, setLoginSuccessMsg] = useState("");
   const [loginSubmitting, setLoginSubmitting] = useState(false);
-
-  const [authView, setAuthView] = useState<"login" | "forgot" | "reset">("login");
-  const [resetEmail, setResetEmail] = useState("");
-  const [resetCode, setResetCode] = useState("");
-  const [resetNewPassword, setResetNewPassword] = useState("");
-  const [resetConfirmPassword, setResetConfirmPassword] = useState("");
-  const [showResetPassword, setShowResetPassword] = useState(false);
-  const [resetSubmitting, setResetSubmitting] = useState(false);
-  const [resetError, setResetError] = useState("");
-  const [resetInfo, setResetInfo] = useState("");
-  const [devResetCode, setDevResetCode] = useState<string | null>(null);
 
   // Authenticated Change Password modal state
   const [showChangePasswordModal, setShowChangePasswordModal] = useState(false);
@@ -1147,82 +1135,6 @@ export default function AdminDashboardPage() {
     }
   };
 
-  const handleRequestPasswordReset = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setResetError("");
-    setResetInfo("");
-    setDevResetCode(null);
-    setResetSubmitting(true);
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/admin/forgot-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({ email: resetEmail }),
-      });
-      const payload = await res.json();
-      if (!res.ok) {
-        setResetError(payload.message || "Gagal mengirim kode reset password.");
-        return;
-      }
-      setResetInfo(payload.message || "Kode reset 6 digit telah dikirim.");
-      if (payload.dev_reset_code) {
-        setDevResetCode(String(payload.dev_reset_code));
-      }
-      setAuthView("reset");
-    } catch {
-      setResetError("Gagal terhubung ke server. Pastikan backend Laravel berjalan.");
-    } finally {
-      setResetSubmitting(false);
-    }
-  };
-
-  const handleConfirmPasswordReset = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setResetError("");
-    if (resetNewPassword !== resetConfirmPassword) {
-      setResetError(
-        isEn
-          ? "New password and confirmation do not match."
-          : "Password baru dan ulangi password tidak sama."
-      );
-      return;
-    }
-    setResetSubmitting(true);
-    try {
-      const res = await fetch(`${API_BASE_URL}/api/v1/admin/reset-password`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          email: resetEmail,
-          code: resetCode.trim(),
-          password: resetNewPassword,
-          password_confirmation: resetConfirmPassword,
-        }),
-      });
-      const payload = await res.json();
-      if (!res.ok) {
-        setResetError(payload.message || "Gagal mengganti password.");
-        return;
-      }
-      setLoginEmail(resetEmail);
-      setLoginPassword("");
-      setLoginError("");
-      setLoginSuccessMsg(
-        payload.message ||
-          "Password berhasil diganti. Silakan masuk menggunakan password baru Anda."
-      );
-      setResetCode("");
-      setResetNewPassword("");
-      setResetConfirmPassword("");
-      setDevResetCode(null);
-      setAuthView("login");
-    } catch {
-      setResetError("Gagal terhubung ke server saat menyimpan password baru.");
-    } finally {
-      setResetSubmitting(false);
-    }
-  };
-
   const handleChangePassword = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!token) return;
@@ -1321,336 +1233,89 @@ export default function AdminDashboardPage() {
             </button>
           </div>
 
-          {authView === "login" && (
-            <form onSubmit={handleLogin} className="mt-7 space-y-4">
-              {loginSuccessMsg && (
-                <div
-                  role="status"
-                  className="rounded-xl border border-[#15803d] bg-[#dcfce7] px-3.5 py-2.5 text-xs font-medium text-[#14532d]"
-                >
-                  {loginSuccessMsg}
-                </div>
-              )}
+          <form onSubmit={handleLogin} className="mt-7 space-y-4">
+            <div>
+              <label
+                htmlFor="admin-email"
+                className={`block text-xs font-semibold uppercase tracking-[0.14em] ${
+                  isDark ? "text-[#d6b287]" : "text-[#7a5329]"
+                }`}
+              >
+                Email Admin
+              </label>
+              <input
+                id="admin-email"
+                type="email"
+                required
+                autoComplete="username"
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="kaviagraduation@gmail.com"
+                className="theme-input mt-2 min-h-[46px] w-full rounded-xl border px-3.5 text-base"
+              />
+            </div>
 
-              <div>
+            <div>
+              <div className="flex items-center justify-between gap-2">
                 <label
-                  htmlFor="admin-email"
+                  htmlFor="admin-password"
                   className={`block text-xs font-semibold uppercase tracking-[0.14em] ${
                     isDark ? "text-[#d6b287]" : "text-[#7a5329]"
                   }`}
                 >
-                  Email Admin
+                  {isEn ? "Password" : "Kata Sandi"}
                 </label>
-                <input
-                  id="admin-email"
-                  type="email"
-                  required
-                  autoComplete="username"
-                  value={loginEmail}
-                  onChange={(e) => setLoginEmail(e.target.value)}
-                  placeholder="kaviagraduation@gmail.com"
-                  className="theme-input mt-2 min-h-[46px] w-full rounded-xl border px-3.5 text-base"
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <label
-                    htmlFor="admin-password"
-                    className={`block text-xs font-semibold uppercase tracking-[0.14em] ${
-                      isDark ? "text-[#d6b287]" : "text-[#7a5329]"
-                    }`}
-                  >
-                    {isEn ? "Password" : "Kata Sandi"}
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setShowLoginPassword((prev) => !prev)}
-                    className={`text-xs font-semibold hover:underline ${
-                      isDark ? "text-[#c6a75e]" : "text-[#7a5329]"
-                    }`}
-                  >
-                    {showLoginPassword
-                      ? isEn ? "Hide" : "Sembunyikan"
-                      : isEn ? "Show" : "Lihat"}
-                  </button>
-                </div>
-                <input
-                  id="admin-password"
-                  type={showLoginPassword ? "text" : "password"}
-                  required
-                  autoComplete="current-password"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder={isEn ? "Enter admin password" : "Masukkan kata sandi admin"}
-                  className="theme-input mt-2 min-h-[46px] w-full rounded-xl border px-3.5 text-base"
-                />
-              </div>
-
-              <div className="flex justify-end">
                 <button
                   type="button"
-                  onClick={() => {
-                    setResetEmail(loginEmail || "kaviagraduation@gmail.com");
-                    setResetError("");
-                    setResetInfo("");
-                    setDevResetCode(null);
-                    setLoginSuccessMsg("");
-                    setAuthView("forgot");
-                  }}
+                  onClick={() => setShowLoginPassword((prev) => !prev)}
                   className={`text-xs font-semibold hover:underline ${
                     isDark ? "text-[#c6a75e]" : "text-[#7a5329]"
                   }`}
                 >
-                  {isEn ? "Forgot Password?" : "Lupa Password?"}
+                  {showLoginPassword
+                    ? isEn ? "Hide" : "Sembunyikan"
+                    : isEn ? "Show" : "Lihat"}
                 </button>
               </div>
+              <input
+                id="admin-password"
+                type={showLoginPassword ? "text" : "password"}
+                required
+                autoComplete="current-password"
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder={isEn ? "Enter admin password" : "Masukkan kata sandi admin"}
+                className="theme-input mt-2 min-h-[46px] w-full rounded-xl border px-3.5 text-base"
+              />
+            </div>
 
-              {loginError && (
-                <div
-                  role="alert"
-                  className={`rounded-xl border px-3.5 py-2.5 text-xs ${
-                    isDark
-                      ? "border-[#c9886b] bg-[#33231e] text-[#ffd6c9]"
-                      : "border-[#dc2626] bg-[#fee2e2] text-[#7f1d1d]"
-                  }`}
-                >
-                  {loginError}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={loginSubmitting}
-                className={`mt-1 inline-flex min-h-[46px] w-full items-center justify-center rounded-xl px-5 text-sm font-semibold transition-colors disabled:opacity-60 ${
+            {loginError && (
+              <div
+                role="alert"
+                className={`rounded-xl border px-3.5 py-2.5 text-xs ${
                   isDark
-                    ? "bg-[#c6a75e] text-[#1f2a44] hover:bg-[#d4b874]"
-                    : "bg-[#1f2a44] text-[#faf7f2] hover:bg-[#2a3859]"
+                    ? "border-[#c9886b] bg-[#33231e] text-[#ffd6c9]"
+                    : "border-[#dc2626] bg-[#fee2e2] text-[#7f1d1d]"
                 }`}
               >
-                {loginSubmitting
-                  ? isEn ? "Verifying..." : "Memverifikasi..."
-                  : isEn ? "Sign In" : "Masuk Dashboard"}
-              </button>
-            </form>
-          )}
-
-          {authView === "forgot" && (
-            <form onSubmit={handleRequestPasswordReset} className="mt-7 space-y-4">
-              <div>
-                <h2 className="text-lg font-bold">
-                  {isEn ? "Reset Admin Password" : "Lupa Password Admin"}
-                </h2>
-                <p className={`mt-1 text-xs leading-relaxed ${isDark ? "text-[#c8d1e0]" : "text-[#4e5b73]"}`}>
-                  {isEn
-                    ? "Step 1: Enter your admin email to get a 6-digit verification code."
-                    : "Langkah 1: Masukkan email admin Anda untuk mendapatkan kode verifikasi 6 angka."}
-                </p>
+                {loginError}
               </div>
+            )}
 
-              <div>
-                <label
-                  htmlFor="reset-email"
-                  className={`block text-xs font-semibold uppercase tracking-[0.14em] ${
-                    isDark ? "text-[#d6b287]" : "text-[#7a5329]"
-                  }`}
-                >
-                  Email Admin
-                </label>
-                <input
-                  id="reset-email"
-                  type="email"
-                  required
-                  value={resetEmail}
-                  onChange={(e) => setResetEmail(e.target.value)}
-                  placeholder="kaviagraduation@gmail.com"
-                  className="theme-input mt-2 min-h-[46px] w-full rounded-xl border px-3.5 text-base"
-                />
-              </div>
-
-              {resetError && (
-                <div
-                  role="alert"
-                  className={`rounded-xl border px-3.5 py-2.5 text-xs ${
-                    isDark
-                      ? "border-[#c9886b] bg-[#33231e] text-[#ffd6c9]"
-                      : "border-[#dc2626] bg-[#fee2e2] text-[#7f1d1d]"
-                  }`}
-                >
-                  {resetError}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={resetSubmitting}
-                className={`inline-flex min-h-[46px] w-full items-center justify-center rounded-xl px-5 text-sm font-semibold transition-colors disabled:opacity-60 ${
-                  isDark
-                    ? "bg-[#c6a75e] text-[#1f2a44] hover:bg-[#d4b874]"
-                    : "bg-[#1f2a44] text-[#faf7f2] hover:bg-[#2a3859]"
-                }`}
-              >
-                {resetSubmitting
-                  ? isEn ? "Sending Code..." : "Mengirim Kode..."
-                  : isEn ? "Send 6-Digit Reset Code" : "Kirim Kode Reset 6 Angka"}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setAuthView("login")}
-                className={`inline-flex min-h-[42px] w-full items-center justify-center rounded-xl border text-xs font-semibold ${
-                  isDark
-                    ? "border-[#38496e] text-[#c8d1e0]"
-                    : "border-[#e8dcc8] text-[#4e5b73]"
-                }`}
-              >
-                &larr; {isEn ? "Back to Login" : "Kembali ke Halaman Masuk"}
-              </button>
-            </form>
-          )}
-
-          {authView === "reset" && (
-            <form onSubmit={handleConfirmPasswordReset} className="mt-7 space-y-4">
-              <div>
-                <h2 className="text-lg font-bold">
-                  {isEn ? "Create New Password" : "Buat Password Baru"}
-                </h2>
-                <p className={`mt-1 text-xs leading-relaxed ${isDark ? "text-[#c8d1e0]" : "text-[#4e5b73]"}`}>
-                  {resetInfo ||
-                    (isEn
-                      ? "Step 2: Enter the 6-digit code and your new password."
-                      : "Langkah 2: Masukkan kode 6 angka dan password baru Anda.")}
-                </p>
-              </div>
-
-              {devResetCode && (
-                <div className="rounded-xl border border-[#c6a75e] bg-[#faf7f2] px-3.5 py-2.5 text-xs text-[#1f2a44]">
-                  <p className="font-semibold text-[#7a5329]">
-                    {isEn ? "Local Verification Code:" : "Kode Verifikasi (Mode Lokal):"}
-                  </p>
-                  <p className="mt-0.5 font-mono text-lg font-bold tracking-[0.2em] text-[#1f2a44]">
-                    {devResetCode}
-                  </p>
-                </div>
-              )}
-
-              <div>
-                <label
-                  htmlFor="reset-code"
-                  className={`block text-xs font-semibold uppercase tracking-[0.14em] ${
-                    isDark ? "text-[#d6b287]" : "text-[#7a5329]"
-                  }`}
-                >
-                  {isEn ? "6-Digit Verification Code" : "Kode Verifikasi (6 Angka)"}
-                </label>
-                <input
-                  id="reset-code"
-                  type="text"
-                  inputMode="numeric"
-                  maxLength={6}
-                  required
-                  value={resetCode}
-                  onChange={(e) => setResetCode(e.target.value.replace(/\D/g, ""))}
-                  placeholder="Contoh: 123456"
-                  className="theme-input mt-2 min-h-[46px] w-full rounded-xl border px-3.5 font-mono text-base tracking-[0.2em]"
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between gap-2">
-                  <label
-                    htmlFor="reset-new-password"
-                    className={`block text-xs font-semibold uppercase tracking-[0.14em] ${
-                      isDark ? "text-[#d6b287]" : "text-[#7a5329]"
-                    }`}
-                  >
-                    {isEn ? "New Password (min 8 chars)" : "Password Baru (min. 8 huruf/angka)"}
-                  </label>
-                  <button
-                    type="button"
-                    onClick={() => setShowResetPassword((prev) => !prev)}
-                    className={`text-xs font-semibold hover:underline ${
-                      isDark ? "text-[#c6a75e]" : "text-[#7a5329]"
-                    }`}
-                  >
-                    {showResetPassword
-                      ? isEn ? "Hide" : "Sembunyikan"
-                      : isEn ? "Show" : "Lihat"}
-                  </button>
-                </div>
-                <input
-                  id="reset-new-password"
-                  type={showResetPassword ? "text" : "password"}
-                  minLength={8}
-                  required
-                  value={resetNewPassword}
-                  onChange={(e) => setResetNewPassword(e.target.value)}
-                  placeholder={isEn ? "Enter new password" : "Ketik password baru"}
-                  className="theme-input mt-2 min-h-[46px] w-full rounded-xl border px-3.5 text-base"
-                />
-              </div>
-
-              <div>
-                <label
-                  htmlFor="reset-confirm-password"
-                  className={`block text-xs font-semibold uppercase tracking-[0.14em] ${
-                    isDark ? "text-[#d6b287]" : "text-[#7a5329]"
-                  }`}
-                >
-                  {isEn ? "Repeat New Password" : "Ulangi Password Baru"}
-                </label>
-                <input
-                  id="reset-confirm-password"
-                  type={showResetPassword ? "text" : "password"}
-                  minLength={8}
-                  required
-                  value={resetConfirmPassword}
-                  onChange={(e) => setResetConfirmPassword(e.target.value)}
-                  placeholder={isEn ? "Type new password again" : "Ketik ulang password baru"}
-                  className="theme-input mt-2 min-h-[46px] w-full rounded-xl border px-3.5 text-base"
-                />
-              </div>
-
-              {resetError && (
-                <div
-                  role="alert"
-                  className={`rounded-xl border px-3.5 py-2.5 text-xs ${
-                    isDark
-                      ? "border-[#c9886b] bg-[#33231e] text-[#ffd6c9]"
-                      : "border-[#dc2626] bg-[#fee2e2] text-[#7f1d1d]"
-                  }`}
-                >
-                  {resetError}
-                </div>
-              )}
-
-              <button
-                type="submit"
-                disabled={resetSubmitting}
-                className={`inline-flex min-h-[46px] w-full items-center justify-center rounded-xl px-5 text-sm font-semibold transition-colors disabled:opacity-60 ${
-                  isDark
-                    ? "bg-[#c6a75e] text-[#1f2a44] hover:bg-[#d4b874]"
-                    : "bg-[#1f2a44] text-[#faf7f2] hover:bg-[#2a3859]"
-                }`}
-              >
-                {resetSubmitting
-                  ? isEn ? "Saving..." : "Menyimpan..."
-                  : isEn ? "Save New Password" : "Simpan Password Baru"}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setAuthView("forgot")}
-                className={`inline-flex min-h-[40px] w-full items-center justify-center rounded-xl border text-xs font-semibold ${
-                  isDark
-                    ? "border-[#38496e] text-[#c8d1e0]"
-                    : "border-[#e8dcc8] text-[#4e5b73]"
-                }`}
-              >
-                {isEn ? "Request a new code" : "Minta kode verifikasi ulang"}
-              </button>
-            </form>
-          )}
+            <button
+              type="submit"
+              disabled={loginSubmitting}
+              className={`mt-1 inline-flex min-h-[46px] w-full items-center justify-center rounded-xl px-5 text-sm font-semibold transition-colors disabled:opacity-60 ${
+                isDark
+                  ? "bg-[#c6a75e] text-[#1f2a44] hover:bg-[#d4b874]"
+                  : "bg-[#1f2a44] text-[#faf7f2] hover:bg-[#2a3859]"
+              }`}
+            >
+              {loginSubmitting
+                ? isEn ? "Verifying..." : "Memverifikasi..."
+                : isEn ? "Sign In" : "Masuk Dashboard"}
+            </button>
+          </form>
 
           <div
             className={`mt-6 border-t pt-4 text-center ${

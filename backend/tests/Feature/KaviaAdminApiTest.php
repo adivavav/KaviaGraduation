@@ -236,63 +236,24 @@ class KaviaAdminApiTest extends TestCase
         $this->withToken($token)->getJson('/api/v1/admin/me')->assertUnauthorized();
     }
 
-    public function test_admin_forgot_reset_and_change_password_flow(): void
+    public function test_admin_change_password_flow(): void
     {
         $this->seed(KaviaAdminSeeder::class);
 
-        // Login first to verify old session gets revoked after password reset
         $loginRes = $this->postJson('/api/v1/admin/login', [
             'email' => 'admin@kaviagraduation.id',
             'password' => 'KaviaAdmin#2026',
         ])->assertOk();
-        $oldToken = $loginRes->json('token');
+        $token = $loginRes->json('token');
 
-        // Unknown email still returns neutral 200 without leaking reset code
-        $unknownRes = $this->postJson('/api/v1/admin/forgot-password', [
-            'email' => 'unknown@example.com',
-        ])->assertOk();
-        $this->assertNull($unknownRes->json('dev_reset_code'));
-
-        // Registered admin email generates 6-digit code in testing env
-        $forgotRes = $this->postJson('/api/v1/admin/forgot-password', [
-            'email' => 'admin@kaviagraduation.id',
-        ])->assertOk();
-        $code = $forgotRes->json('dev_reset_code');
-        $this->assertMatchesRegularExpression('/^\d{6}$/', (string) $code);
-
-        // Wrong code is rejected
-        $this->postJson('/api/v1/admin/reset-password', [
-            'email' => 'admin@kaviagraduation.id',
-            'code' => '000000',
-            'password' => 'KaviaBaru#2026',
-            'password_confirmation' => 'KaviaBaru#2026',
-        ])->assertStatus(422);
-
-        // Valid code resets password & revokes old sessions
-        $this->postJson('/api/v1/admin/reset-password', [
-            'email' => 'admin@kaviagraduation.id',
-            'code' => $code,
-            'password' => 'KaviaBaru#2026',
-            'password_confirmation' => 'KaviaBaru#2026',
+        // Authenticated change-password updates and restores password cleanly
+        $this->withToken($token)->postJson('/api/v1/admin/change-password', [
+            'current_password' => 'KaviaAdmin#2026',
+            'new_password' => 'KaviaBaru#2026',
+            'new_password_confirmation' => 'KaviaBaru#2026',
         ])->assertOk();
 
-        // Old token is invalidated
-        $this->withToken($oldToken)->getJson('/api/v1/admin/me')->assertUnauthorized();
-
-        // Old password fails, new password succeeds
-        $this->postJson('/api/v1/admin/login', [
-            'email' => 'admin@kaviagraduation.id',
-            'password' => 'KaviaAdmin#2026',
-        ])->assertUnauthorized();
-
-        $newLogin = $this->postJson('/api/v1/admin/login', [
-            'email' => 'admin@kaviagraduation.id',
-            'password' => 'KaviaBaru#2026',
-        ])->assertOk();
-        $newToken = $newLogin->json('token');
-
-        // Authenticated change-password restores password cleanly
-        $this->withToken($newToken)->postJson('/api/v1/admin/change-password', [
+        $this->withToken($token)->postJson('/api/v1/admin/change-password', [
             'current_password' => 'KaviaBaru#2026',
             'new_password' => 'KaviaAdmin#2026',
             'new_password_confirmation' => 'KaviaAdmin#2026',

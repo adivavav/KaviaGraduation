@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Admin Dashboard | Kavia Graduation",
+  title: "Admin Dashboard",
   description: "Aplikasi admin manajemen reservasi, jadwal, keuangan, dan katalog Kavia Graduation.",
   manifest: "/admin-manifest.json",
   appleWebApp: {
