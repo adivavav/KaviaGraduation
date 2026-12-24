@@ -158,7 +158,6 @@ export function KaviaExperience() {
 
   // Mobile menu state (R-03, R-26, R-32)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeMobileSection, setActiveMobileSection] = useState<string>("#beranda");
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const portfolioSliderRef = useRef<HTMLDivElement>(null);
   const packagesSliderRef = useRef<HTMLDivElement>(null);
@@ -1845,7 +1844,7 @@ export function KaviaExperience() {
       </main>
 
       {/* Editorial Footer (Compact Side-by-Side on Mobile, Distinct Light & Dark Surface) */}
-      <footer className="theme-footer border-t pb-20 lg:pb-0">
+      <footer className="theme-footer border-t">
         <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-6 px-4 py-8 sm:px-6 sm:py-12 md:grid-cols-3 md:gap-10 lg:grid-cols-12">
           <div className="col-span-2 md:col-span-1 lg:col-span-5">
             <div className="flex items-center gap-2.5 sm:gap-3">
@@ -2036,102 +2035,6 @@ export function KaviaExperience() {
           </div>
         </div>
       )}
-      {/* Friendly Mobile Bottom Action Bar (Always-visible app-style navigation for everyday users on < lg) */}
-      <nav
-        aria-label={isEn ? "Quick mobile menu" : "Menu cepat bawah"}
-        className={`fixed inset-x-0 bottom-0 z-40 border-t lg:hidden ${
-          isDark
-            ? "border-[#38496e] bg-[#161f33]/98 text-[#f6f1e7]"
-            : "border-[#e8dcc8] bg-[#faf7f2]/98 text-[#1f2a44]"
-        }`}
-        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
-      >
-        <div className="mx-auto grid max-w-md grid-cols-5 items-center px-1 py-1.5">
-          {[
-            {
-              href: "#beranda",
-              labelId: "Beranda",
-              labelEn: "Home",
-              icon: (
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z" />
-                </svg>
-              ),
-            },
-            {
-              href: "#portofolio",
-              labelId: "Foto",
-              labelEn: "Photos",
-              icon: (
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <rect x="3" y="5" width="18" height="14" rx="2" />
-                  <circle cx="8.5" cy="10" r="1.5" />
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M21 15l-5-5L5 19" />
-                </svg>
-              ),
-            },
-            {
-              href: "#paket",
-              labelId: "Harga",
-              labelEn: "Prices",
-              icon: (
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
-                  <circle cx="7" cy="7" r="1.25" fill="currentColor" />
-                </svg>
-              ),
-            },
-            {
-              href: "#venue",
-              labelId: "Lokasi",
-              labelEn: "Venues",
-              icon: (
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" />
-                  <circle cx="12" cy="11" r="2.2" />
-                </svg>
-              ),
-            },
-            {
-              href: "#reservasi",
-              labelId: "Pesan",
-              labelEn: "Book",
-              highlight: true,
-              icon: (
-                <svg className="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                  <rect x="3" y="5" width="18" height="16" rx="2" />
-                  <path strokeLinecap="round" d="M16 3v4M8 3v4M3 10h18" />
-                </svg>
-              ),
-            },
-          ].map((item) => {
-            const isActive = activeMobileSection === item.href;
-            return (
-              <a
-                key={item.href}
-                href={item.href}
-                onClick={() => setActiveMobileSection(item.href)}
-                className={`flex min-h-[48px] flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-1 text-[11px] font-semibold transition-colors ${
-                  item.highlight
-                    ? isDark
-                      ? "bg-[#c6a75e] text-[#1f2a44]"
-                      : "bg-[#1f2a44] text-[#faf7f2]"
-                    : isActive
-                      ? isDark
-                        ? "text-[#c6a75e]"
-                        : "text-[#1f2a44] underline underline-offset-4"
-                      : isDark
-                        ? "text-[#c8d1e0]"
-                        : "text-[#4e5b73]"
-                }`}
-              >
-                {item.icon}
-                <span>{isEn ? item.labelEn : item.labelId}</span>
-              </a>
-            );
-          })}
-        </div>
-      </nav>
     </div>
   );
 }
