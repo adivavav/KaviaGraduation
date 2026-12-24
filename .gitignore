@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Build outputs
+.next/
+out/
+dist/
+.wrangler/
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+.dev.vars
+
+# Local databases & logs
+backend/database/database.sqlite
+backend/database/database.sqlite-journal
+backend/storage/logs/*.log
+backend/storage/framework/cache/data/*
+backend/storage/framework/sessions/*
+backend/storage/framework/views/*
+*.log
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

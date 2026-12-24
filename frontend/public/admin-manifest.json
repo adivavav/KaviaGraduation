@@ -1,0 +1,25 @@
+{
+  "name": "Kavia Grads. Admin",
+  "short_name": "Kavia Admin",
+  "description": "Aplikasi Admin Kavia Graduation untuk kelola reservasi, jadwal slot, laporan keuangan, dan katalog.",
+  "start_url": "/admin",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF7F2",
+  "theme_color": "#1F2A44",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
