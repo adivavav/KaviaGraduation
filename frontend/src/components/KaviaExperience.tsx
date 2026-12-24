@@ -1723,6 +1723,74 @@ export function KaviaExperience() {
           </div>
         </section>
 
+        {/* FAQ Section (Helps everyday visitors & boosts Google Rich Results SEO) */}
+        <section
+          id="faq"
+          aria-labelledby="heading-faq"
+          className="mx-auto max-w-7xl px-4 pb-14 sm:px-6 md:pb-20"
+        >
+          <div className="max-w-2xl">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7a5329]">
+              {isEn ? "Frequently Asked Questions" : "Pertanyaan Umum"}
+            </p>
+            <h2
+              id="heading-faq"
+              className="mt-2 font-display text-2xl font-semibold text-[#181614] sm:text-4xl"
+            >
+              {isEn
+                ? "About Our Graduation Photography Service"
+                : "Info Seputar Jasa Fotografer & Foto Wisuda"}
+            </h2>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-3 md:grid-cols-2">
+            {[
+              {
+                qId: "Berapa harga paket jasa foto wisuda di Kavia Graduation?",
+                qEn: "How much are the graduation photo packages?",
+                aId: "Harga paket mulai Rp 250.000 (Pre/Post Graduation), Rp 275.000 (Personal), Rp 300.000 (Keluarga), Rp 375.000 (Couple), hingga Rp 550.000 (Group 5 wisudawan). Semua paket sudah termasuk 60 menit unlimited shoot dan seluruh file asli via Google Drive.",
+                aEn: "Packages start from Rp 250.000 (Pre/Post Graduation) up to Rp 550.000 (Group Session for 5 graduates), including 60 minutes unlimited shoot and all original + edited files via Google Drive.",
+              },
+              {
+                qId: "Area kampus & lokasi mana saja yang dilayani?",
+                qEn: "Which campuses and cities do you cover?",
+                aId: "Tim fotografer kami melayani seluruh kampus PTN/PTS serta spot outdoor dan venue heritage di Yogyakarta (UGM, UNY, UII, UMY, UPN, UIN, UAD, Amikom, dll.), Solo (UNS, UMS, ISI), dan Semarang (UNDIP, UNNES, UDINUS, Unika).",
+                aEn: "We cover all universities, colleges, and iconic outdoor or heritage venues across Yogyakarta, Solo, and Semarang.",
+              },
+              {
+                qId: "Bagaimana cara booking jadwal agar tidak bentrok?",
+                qEn: "How do I book a graduation session without schedule conflicts?",
+                aId: "Pilih tanggal dan slot jam (Pagi, Siang, atau Sore) langsung di formulir reservasi pada halaman ini. Slot yang sudah terisi otomatis terkunci sehingga tidak terjadi double booking.",
+                aEn: "Choose your preferred date and time slot (Morning, Midday, or Afternoon) in the live booking calendar above. Booked slots lock automatically to prevent double booking.",
+              },
+              {
+                qId: "Berapa lama hasil foto wisuda dikirim?",
+                qEn: "When will the graduation photos be delivered?",
+                aId: "Seluruh file foto asli dan hasil edit pilihan dikirim melalui tautan Google Drive dalam 3 sampai 14 hari kerja setelah sesi foto selesai.",
+                aEn: "All original files and selected edited photos are delivered via Google Drive within 3 to 14 working days after your session.",
+              },
+            ].map((item) => (
+              <details
+                key={item.qId}
+                className="group rounded-2xl border border-[#ded6ca] bg-white px-5 py-4"
+              >
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-semibold text-[#181614] sm:text-base">
+                  <span>{isEn ? item.qEn : item.qId}</span>
+                  <span
+                    aria-hidden="true"
+                    className="shrink-0 text-xs font-bold text-[#7a5329] transition-transform group-open:rotate-180"
+                  >
+                    ▾
+                  </span>
+                </summary>
+                <p className="mt-2.5 text-sm leading-relaxed text-[#524c44]">
+                  {isEn ? item.aEn : item.aId}
+                </p>
+              </details>
+            ))}
+          </div>
+        </section>
+
         {/* Social Strip (Matching Reference Instagram Band) */}
         <section
           aria-label="Galeri media sosial Kavia Graduation"
