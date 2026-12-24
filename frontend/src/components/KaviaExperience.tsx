@@ -1883,9 +1883,21 @@ export function KaviaExperience() {
               {isEn ? "Service Areas" : "Area Layanan"}
             </h2>
             <ul className="mt-2.5 space-y-1.5 text-xs sm:mt-4 sm:space-y-2.5 sm:text-sm">
-              {brand.cities.map((city) => (
-                <li key={city}>{city}</li>
-              ))}
+              <li>
+                <a href="/foto-wisuda-jogja" className="transition-colors hover:underline">
+                  Yogyakarta (YK)
+                </a>
+              </li>
+              <li>
+                <a href="/foto-wisuda-solo" className="transition-colors hover:underline">
+                  Solo (SOC)
+                </a>
+              </li>
+              <li>
+                <a href="/foto-wisuda-semarang" className="transition-colors hover:underline">
+                  Semarang (SMG)
+                </a>
+              </li>
               <li>
                 <a
                   href="#paket"
