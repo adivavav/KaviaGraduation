@@ -815,7 +815,7 @@ export function KaviaExperience() {
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7a5329]">
-                Portofolio Kavia Graduation
+                {isEn ? "Kavia Graduation Portfolio" : "Portofolio Kavia Graduation"}
               </p>
               <h2
                 id="heading-portofolio"
@@ -950,7 +950,7 @@ export function KaviaExperience() {
 
               <div
                 ref={portfolioSliderRef}
-                className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 lg:grid-cols-3"
+                className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 lg:grid-cols-3"
               >
                 {portfolio.map((item, idx) => (
                   <article
@@ -1011,7 +1011,7 @@ export function KaviaExperience() {
               >
                 <div className="max-w-2xl">
                   <p className={`text-xs font-semibold uppercase tracking-[0.2em] ${isDark ? "text-[#d4ae82]" : "text-[#7a5329]"}`}>
-                    Pricelist Resmi Kavia Grads.
+                    {isEn ? "Official Kavia Grads. Pricelist" : "Pricelist Resmi Kavia Grads."}
                   </p>
                   <h2
                     id="heading-paket"
@@ -1072,7 +1072,7 @@ export function KaviaExperience() {
 
               <div
                 ref={packagesSliderRef}
-                className="flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 sm:mt-8 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-5"
+                className="no-scrollbar flex snap-x snap-mandatory gap-3.5 overflow-x-auto pb-2 sm:mt-8 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-5"
               >
                 {packages.map((pkg) => (
                   <div
@@ -1089,7 +1089,7 @@ export function KaviaExperience() {
                       <h3 className="mt-3 font-display text-xl font-semibold leading-snug sm:mt-3.5 sm:text-2xl">
                         {pkg.name}
                       </h3>
-                      <p className={`mt-1.5 text-base font-semibold sm:mt-2 ${isDark ? "text-[#d4ae82]" : "text-[#7a5329]"}`}>
+                      <p className={`mt-1.5 whitespace-nowrap text-sm font-semibold sm:mt-2 sm:text-[15px] ${isDark ? "text-[#d4ae82]" : "text-[#7a5329]"}`}>
                         {pkg.price_label}
                       </p>
                       <ul
@@ -1179,7 +1179,7 @@ export function KaviaExperience() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6">
             <div className="max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7a5329]">
-                Jangkauan Kampus &amp; Venue Heritage
+                {isEn ? "Campuses & Heritage Venues" : "Jangkauan Kampus & Venue Heritage"}
               </p>
               <h2
                 id="heading-venue"
@@ -1249,13 +1249,13 @@ export function KaviaExperience() {
 
             <div
               ref={venueSliderRef}
-              className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:mt-8 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:pb-0"
+              className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 md:mt-8 md:grid md:grid-cols-2 md:gap-6 md:overflow-visible md:pb-0"
             >
               <div className="flex w-[86vw] max-w-[340px] shrink-0 snap-center flex-col justify-between rounded-2xl border border-[#ded6ca] bg-white p-5 md:w-auto md:max-w-none md:p-6">
                 <div>
                   <div className="flex items-baseline justify-between gap-3">
                     <h3 className="font-display text-xl font-semibold text-[#181614] sm:text-2xl">
-                      Kampus di {selectedCity}
+                      {isEn ? `Campuses in ${selectedCity}` : `Kampus di ${selectedCity}`}
                     </h3>
                     <span className="shrink-0 text-xs font-semibold text-[#7a5329]">
                       {cityDetails.campuses.length} kampus
@@ -1324,7 +1324,7 @@ export function KaviaExperience() {
           <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#7a5329]">
-                Reservasi &amp; Cek Slot
+                {isEn ? "Booking & Slot Availability" : "Reservasi & Cek Slot"}
               </p>
               <h2
                 id="heading-reservasi"

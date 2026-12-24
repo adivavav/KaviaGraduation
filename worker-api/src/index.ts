@@ -1132,7 +1132,7 @@ app.post("/api/v1/admin/portfolio", async (c) => {
     return c.json({ message: "Judul, kampus, dan venue wajib diisi." }, 422);
   }
 
-  let imagePath = "/images/kavia/tt-rumah-pesik.jpg";
+  let imagePath = "/images/kavia/ig-feed-1.jpg";
   if (file && typeof file === "object" && "arrayBuffer" in file) {
     const uploaded = file as File;
     if (uploaded.size > 0) {

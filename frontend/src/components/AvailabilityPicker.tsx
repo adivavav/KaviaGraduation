@@ -204,7 +204,7 @@ export function AvailabilityPicker({
             onClick={goPrevMonth}
             disabled={!canGoPrev}
             aria-label={isEn ? "Previous month" : "Bulan sebelumnya"}
-            className={`min-h-[38px] rounded-xl border px-2.5 text-xs font-semibold transition-colors disabled:opacity-40 sm:min-h-[44px] sm:px-3 ${
+            className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-xl border px-2.5 text-xs font-semibold transition-colors disabled:opacity-40 sm:min-h-[44px] sm:px-3 ${
               isDark
                 ? "border-[#38496e] bg-[#273554] text-[#f6f1e7] hover:border-[#c6a75e]"
                 : "border-[#e8dcc8] bg-white text-[#1f2a44] hover:border-[#c6a75e]"
@@ -212,7 +212,7 @@ export function AvailabilityPicker({
           >
             &larr; {isEn ? "Prev" : "Lalu"}
           </button>
-          <span className="min-w-[118px] text-center text-sm font-semibold sm:min-w-[130px]">
+          <span className="min-w-[110px] text-center text-xs font-semibold sm:min-w-[130px] sm:text-sm">
             {monthNames[viewMonth]} {viewYear}
           </span>
           <button
@@ -220,7 +220,7 @@ export function AvailabilityPicker({
             onClick={goNextMonth}
             disabled={!canGoNext}
             aria-label={isEn ? "Next month" : "Bulan berikutnya"}
-            className={`min-h-[38px] rounded-xl border px-2.5 text-xs font-semibold transition-colors disabled:opacity-40 sm:min-h-[44px] sm:px-3 ${
+            className={`min-h-[38px] shrink-0 whitespace-nowrap rounded-xl border px-2.5 text-xs font-semibold transition-colors disabled:opacity-40 sm:min-h-[44px] sm:px-3 ${
               isDark
                 ? "border-[#38496e] bg-[#273554] text-[#f6f1e7] hover:border-[#c6a75e]"
                 : "border-[#e8dcc8] bg-white text-[#1f2a44] hover:border-[#c6a75e]"
@@ -372,10 +372,10 @@ export function AvailabilityPicker({
                             : "border-[#e8dcc8] bg-white text-[#1f2a44] hover:border-[#c6a75e]"
                   }`}
                 >
-                  <span className="text-sm font-semibold">{day}</span>
+                  <span className="text-xs font-semibold sm:text-sm">{day}</span>
                   {!isPast && (
                     <span
-                      className={`text-[11px] leading-tight ${
+                      className={`whitespace-nowrap text-[9px] leading-none sm:text-[11px] sm:leading-tight ${
                         isSelected
                           ? isDark ? "text-[#1f2a44]" : "text-[#e8dcc8]"
                           : isFull
