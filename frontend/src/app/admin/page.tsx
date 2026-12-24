@@ -228,37 +228,6 @@ export default function AdminDashboardPage() {
   const [admin, setAdmin] = useState<AdminUser | null>(null);
   const [authChecking, setAuthChecking] = useState(true);
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false);
-  const [canInstallApp, setCanInstallApp] = useState(false);
-
-  useEffect(() => {
-    if (typeof window !== "undefined" && window.__kaviaInstallPrompt) {
-      setCanInstallApp(true);
-    }
-    const onReady = () => setCanInstallApp(true);
-    window.addEventListener("kavia-install-ready", onReady);
-    return () => window.removeEventListener("kavia-install-ready", onReady);
-  }, []);
-
-  const handleInstallApp = async () => {
-    const promptEvent = window.__kaviaInstallPrompt;
-    if (promptEvent) {
-      await promptEvent.prompt();
-      const choice = await promptEvent.userChoice;
-      if (choice.outcome === "accepted") {
-        window.__kaviaInstallPrompt = null;
-        setCanInstallApp(false);
-      }
-      setMobileMoreOpen(false);
-    } else {
-      setNotice({
-        type: "ok",
-        text: isEn
-          ? "To install as an app: open your browser menu (Share / ⋮) and choose 'Add to Home Screen'."
-          : "Untuk memasang sebagai aplikasi di HP: buka menu browser (Bagikan / ⋮) lalu pilih 'Tambahkan ke Layar Utama'.",
-      });
-      setMobileMoreOpen(false);
-    }
-  };
 
   // Login & Forgot Password state
   const [loginEmail, setLoginEmail] = useState("");
@@ -3665,22 +3634,6 @@ export default function AdminDashboardPage() {
               className="mt-3 flex min-h-[44px] w-full items-center justify-center rounded-xl border border-[#cfc6b8] text-xs font-semibold"
             >
               {isEn ? "Change Admin Password" : "Ganti Password Admin"}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleInstallApp}
-              className={`mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl border text-xs font-semibold ${
-                canInstallApp
-                  ? "border-[#c6a75e] bg-[#c6a75e] text-[#1f2a44]"
-                  : "border-[#c6a75e] text-[#8f7435]"
-              }`}
-            >
-              <span>
-                {isEn
-                  ? "Install Admin App to Home Screen"
-                  : "Pasang Aplikasi Admin ke Layar Utama (APK)"}
-              </span>
             </button>
 
             <div className="mt-3 grid grid-cols-2 gap-2.5">
