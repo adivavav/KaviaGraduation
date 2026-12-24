@@ -20,7 +20,9 @@ import {
 import {
   CameraTierGlyph,
   KaviaApertureMark,
+  MoonIcon,
   ServiceGlyph,
+  SunIcon,
 } from "@/components/BrandIcons";
 import { AvailabilityPicker } from "@/components/AvailabilityPicker";
 import { usePreferences } from "@/lib/preferences";
@@ -487,7 +489,10 @@ export function KaviaExperience() {
       </div>
 
       {/* Main Sticky Header */}
-      <header className="theme-header sticky top-0 z-40 border-b">
+      <header
+        className="theme-header sticky top-0 z-40 border-b"
+        style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
+      >
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6">
           <a
             href="#beranda"
@@ -579,7 +584,7 @@ export function KaviaExperience() {
                   : "border-[#e8dcc8] bg-[#f3ece0] text-[#1f2a44] hover:border-[#c6a75e]"
               }`}
             >
-              <span aria-hidden="true">{isDark ? "☀" : "☾"}</span>
+              {isDark ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
               <span className="hidden sm:inline">
                 {isDark
                   ? isEn ? "Light" : "Terang"

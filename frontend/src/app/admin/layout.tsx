@@ -6,7 +6,7 @@ export const metadata: Metadata = {
   manifest: "/admin-manifest.json",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "default",
     title: "Kavia Admin",
   },
   robots: {

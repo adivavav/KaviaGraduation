@@ -3,7 +3,12 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { API_BASE_URL } from "@/lib/catalog";
-import { KaviaApertureMark } from "@/components/BrandIcons";
+import {
+  KaviaApertureMark,
+  MoonIcon,
+  RefreshIcon,
+  SunIcon,
+} from "@/components/BrandIcons";
 import { exportFinanceToExcel } from "@/lib/exportFinanceExcel";
 import { usePreferences } from "@/lib/preferences";
 
@@ -1337,13 +1342,13 @@ export default function AdminDashboardPage() {
               type="button"
               onClick={toggleTheme}
               aria-label={isDark ? "Ganti ke tema terang" : "Ganti ke tema gelap"}
-              className={`min-h-[38px] rounded-xl border px-2.5 text-xs font-semibold ${
+              className={`inline-flex h-10 w-10 items-center justify-center rounded-xl border transition-colors ${
                 isDark
-                  ? "border-[#4b453d] bg-[#201e1b] text-[#d6b287]"
-                  : "border-[#d8cfc2] bg-[#faf8f5] text-[#7a5329]"
+                  ? "border-[#38496e] bg-[#1b253c] text-[#c6a75e] hover:border-[#c6a75e]"
+                  : "border-[#e8dcc8] bg-[#faf7f2] text-[#1f2a44] hover:border-[#c6a75e]"
               }`}
             >
-              {isDark ? "☀" : "☾"}
+              {isDark ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
             </button>
           </div>
 
@@ -1878,26 +1883,29 @@ export default function AdminDashboardPage() {
 
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Top Bar (Compact App Header on Mobile, Full Toolbar on Desktop) */}
-        <header className="sticky top-0 z-30 border-b border-[#ded6ca] bg-white px-4 py-3 sm:px-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
+        {/* Top Bar (Compact 1-Row App Header on Mobile with iOS Safe-Area, Full Toolbar on Desktop) */}
+        <header
+          className="sticky top-0 z-30 border-b border-[#ded6ca] bg-white px-4 pb-3 sm:px-6"
+          style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
+        >
+          <div className="flex items-center justify-between gap-2.5">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5">
               <KaviaApertureMark
-                className={`h-6 w-6 shrink-0 lg:hidden ${
+                className={`h-7 w-7 shrink-0 lg:hidden ${
                   isDark ? "text-[#c6a75e]" : "text-[#1f2a44]"
                 }`}
               />
-              <div>
-                <h1 className="font-sans tracking-tight tabular-nums text-base font-bold leading-tight text-[#181614] sm:text-2xl">
+              <div className="min-w-0">
+                <h1 className="truncate font-sans tracking-tight tabular-nums text-base font-bold leading-tight text-[#181614] sm:text-2xl">
                   {isEn ? SECTION_TITLES[activeSection].titleEn : SECTION_TITLES[activeSection].titleId}
                 </h1>
-                <p className="text-[11px] leading-snug text-[#524c44] sm:text-xs">
+                <p className="truncate text-[11px] leading-snug text-[#524c44] sm:text-xs">
                   {isEn ? SECTION_TITLES[activeSection].subtitleEn : SECTION_TITLES[activeSection].subtitleId}
                 </p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <div
                 role="group"
                 aria-label={isEn ? "Language switcher" : "Pilihan bahasa"}
@@ -1944,9 +1952,13 @@ export default function AdminDashboardPage() {
                 type="button"
                 onClick={toggleTheme}
                 aria-label={isDark ? (isEn ? "Switch to light theme" : "Ganti ke tema terang") : (isEn ? "Switch to dark theme" : "Ganti ke tema gelap")}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#cfc6b8] bg-white px-3 text-xs font-semibold text-[#7a5329] hover:border-[#7a5329] sm:min-h-[44px]"
+                className={`inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition-colors sm:h-auto sm:min-h-[44px] sm:w-auto sm:px-3 ${
+                  isDark
+                    ? "border-[#38496e] bg-[#1b253c] text-[#c6a75e] hover:border-[#c6a75e]"
+                    : "border-[#e8dcc8] bg-[#faf7f2] text-[#1f2a44] hover:border-[#c6a75e]"
+                }`}
               >
-                <span aria-hidden="true">{isDark ? "☀" : "☾"}</span>
+                {isDark ? <SunIcon className="h-4 w-4" /> : <MoonIcon className="h-4 w-4" />}
                 <span className="hidden sm:inline">
                   {isDark
                     ? isEn ? "Light" : "Terang"
@@ -1957,9 +1969,13 @@ export default function AdminDashboardPage() {
                 type="button"
                 onClick={() => fetchDashboard(token)}
                 aria-label={isEn ? "Refresh data" : "Muat ulang data"}
-                className="inline-flex min-h-[40px] items-center rounded-xl border border-[#cfc6b8] bg-white px-3 text-xs font-semibold text-[#181614] hover:border-[#7a5329] sm:min-h-[44px] sm:px-4"
+                className={`inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border text-xs font-semibold transition-colors sm:h-auto sm:min-h-[44px] sm:w-auto sm:px-3.5 ${
+                  isDark
+                    ? "border-[#38496e] bg-[#1b253c] text-[#f6f1e7] hover:border-[#c6a75e]"
+                    : "border-[#e8dcc8] bg-[#faf7f2] text-[#1f2a44] hover:border-[#c6a75e]"
+                }`}
               >
-                <span className="sm:hidden" aria-hidden="true">↻</span>
+                <RefreshIcon className="h-4 w-4" />
                 <span className="hidden sm:inline">{isEn ? "Refresh" : "Refresh Data"}</span>
               </button>
               {activeSection === "finance" && (
