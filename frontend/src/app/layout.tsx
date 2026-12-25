@@ -23,6 +23,7 @@ const SITE_URL = "https://kaviagraduation.pages.dev";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
+  applicationName: "Kavia Graduation",
   title: {
     default: "Kavia Graduation | Jasa Fotografer & Foto Wisuda Jogja, Solo, Semarang",
     template: "%s | Kavia Graduation",
@@ -54,9 +55,13 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
+      { url: "/favicon.ico", sizes: "48x48", type: "image/x-icon" },
+      { url: "/icons/icon-48.png", sizes: "48x48", type: "image/png" },
+      { url: "/icons/icon-96.png", sizes: "96x96", type: "image/png" },
       { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
       { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
     ],
+    shortcut: [{ url: "/favicon.ico", type: "image/x-icon" }],
     apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
   keywords: [
@@ -108,6 +113,7 @@ const structuredData = {
       name: "Kavia Graduation",
       alternateName: ["Kavia Grads.", "Kavia Graduation Photography"],
       url: SITE_URL,
+      telephone: "+628979645145",
       logo: `${SITE_URL}/icons/icon-512.png`,
       image: `${SITE_URL}/images/kavia/tt-sekar-kedhaton.jpg`,
       priceRange: "Rp 250.000 - Rp 550.000",
@@ -171,6 +177,7 @@ const structuredData = {
       "@id": `${SITE_URL}/#website`,
       url: SITE_URL,
       name: "Kavia Graduation",
+      alternateName: ["Kavia Grads.", "Kavia Graduation Photography"],
       inLanguage: "id-ID",
     },
     {
